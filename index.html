@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wonder Community Demographics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --black: #1a1a1a;
+  --d1: #2a2a2a;
+  --d2: #3d3d3d;
+  --d3: #5a5a5a;
+  --mid: #8a8a8a;
+  --l3: #aaa;
+  --l2: #ccc;
+  --l1: #e8e6e3;
+  --bg: #ffffff;
+  --white: #fff;
+  --max-w: 1140px;
+
+  --p1: #9db5c9;
+  --p2: #c9a0a0;
+  --p3: #a3b89e;
+  --p4: #c4b49a;
+  --p5: #b0a3c0;
+  --p6: #d4b498;
+  --p7: #8baab8;
+  --p8: #c49e9e;
+  --p9: #97ad92;
+  --p10: #b8a78e;
+
+  --p1-light: #dce7ef;
+  --p2-light: #f0dede;
+  --p3-light: #dde8db;
+  --p4-light: #ebe3d6;
+  --p5-light: #e2dcea;
+  --p6-light: #f0e2d2;
+  --p7-light: #d6e5eb;
+  --p8-light: #ecd9d9;
+  --p9-light: #d8e4d5;
+  --p10-light: #e6ddd1;
+}
+
+html { font-size: 15px; }
+
+body {
+  font-family: 'Funnel Sans', sans-serif;
+  background: var(--bg);
+  color: var(--black);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* ── HEADER ── */
+
+header {
+  padding: 4rem 0 2rem;
+  border-bottom: 1px solid var(--l1);
+}
+
+header .eyebrow {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--p1);
+  margin-bottom: 0.5rem;
+}
+
+header h1 {
+  font-size: 2.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--black);
+}
+
+header .subtitle {
+  font-size: 0.95rem;
+  color: var(--d3);
+  margin-top: 0.75rem;
+  max-width: 38rem;
+  font-weight: 400;
+}
+
+header .meta {
+  font-size: 0.75rem;
+  color: var(--l3);
+  margin-top: 1.5rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.refresh-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  padding-top: 1rem;
+}
+
+.btn-refresh {
+  font-family: 'Funnel Sans', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.55rem 1.2rem;
+  border: 1.5px solid var(--l1);
+  border-radius: 4px;
+  background: var(--white);
+  color: var(--d2);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-refresh:hover {
+  border-color: var(--p1);
+  color: var(--black);
+}
+
+.btn-refresh:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-refresh.loading {
+  color: var(--mid);
+  border-color: var(--l1);
+}
+
+.refresh-status {
+  font-size: 0.68rem;
+  color: var(--l3);
+  font-weight: 400;
+}
+
+/* ── STAT CARDS ── */
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  background: var(--l1);
+  border: 1px solid var(--l1);
+  margin: 2.5rem 0;
+}
+
+.stat-card {
+  background: var(--white);
+  padding: 1.5rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border-top: 3px solid var(--l1);
+}
+
+.stat-card:nth-child(1) { border-top-color: var(--p1); }
+.stat-card:nth-child(2) { border-top-color: var(--p2); }
+.stat-card:nth-child(3) { border-top-color: var(--p3); }
+.stat-card:nth-child(4) { border-top-color: var(--p4); }
+.stat-card:nth-child(5) { border-top-color: var(--p5); }
+.stat-card:nth-child(6) { border-top-color: var(--p6); }
+
+.stat-card .stat-value {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--black);
+}
+
+.stat-card .stat-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin-top: 0.25rem;
+}
+
+.stat-card .stat-sub {
+  font-size: 0.75rem;
+  color: var(--l3);
+  font-weight: 400;
+}
+
+/* ── SECTIONS ── */
+
+.section {
+  padding: 3rem 0;
+  border-bottom: 1px solid var(--l1);
+}
+
+.section:last-child { border-bottom: none; }
+
+.section-header {
+  margin-bottom: 2rem;
+}
+
+.section-number {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--p1);
+  margin-bottom: 0.35rem;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--black);
+}
+
+.section-desc {
+  font-size: 0.85rem;
+  color: var(--d3);
+  margin-top: 0.4rem;
+  max-width: 36rem;
+  font-weight: 400;
+}
+
+/* ── BAR CHART ── */
+
+.bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 200px 1fr 60px;
+  align-items: center;
+  gap: 1rem;
+  height: 28px;
+}
+
+.bar-row.compact { height: 24px; }
+.bar-row.compact .bar-label { font-size: 0.72rem; }
+.bar-row.compact .bar-value { font-size: 0.72rem; }
+
+.bar-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--d2);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar-track {
+  height: 100%;
+  background: var(--l1);
+  position: relative;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--p1);
+  width: 0;
+  transition: width 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  border-radius: 2px;
+}
+
+.bar-value {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--d2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-chart-wide .bar-row {
+  grid-template-columns: 260px 1fr 60px;
+}
+
+/* ── TWO-UP GRID ── */
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+}
+
+@media (max-width: 768px) {
+  .grid-2 { grid-template-columns: 1fr; gap: 2rem; }
+  .bar-row { grid-template-columns: 140px 1fr 50px; }
+  .bar-chart-wide .bar-row { grid-template-columns: 180px 1fr 50px; }
+  header h1 { font-size: 1.8rem; }
+  .stat-card .stat-value { font-size: 1.5rem; }
+}
+
+/* ── DONUT CHART ── */
+
+.donut-container {
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+}
+
+.donut {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.donut-hole {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90px;
+  height: 90px;
+  background: var(--bg);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.donut-hole .donut-big {
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--black);
+}
+
+.donut-hole .donut-small {
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: var(--mid);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 0.15rem;
+}
+
+.donut-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.legend-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--d2);
+}
+
+.legend-value {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--black);
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── CALLOUT ── */
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--p1);
+  padding: 1.25rem 1.5rem;
+  margin-top: 2rem;
+  font-size: 0.85rem;
+  color: var(--d2);
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+.callout strong {
+  font-weight: 700;
+  color: var(--black);
+}
+
+/* ── INLINE STATS ROW ── */
+
+.inline-stats {
+  display: flex;
+  gap: 2.5rem;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.inline-stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.inline-stat .is-val {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--black);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.inline-stat .is-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin-top: 0.3rem;
+}
+
+/* ── TABLE ── */
+
+.clean-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.clean-table th {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mid);
+  text-align: left;
+  padding: 0.5rem 0;
+  border-bottom: 2px solid var(--p5);
+}
+
+.clean-table th:last-child { text-align: right; }
+
+.clean-table td {
+  font-size: 0.82rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--l1);
+  color: var(--d2);
+  font-weight: 400;
+}
+
+.clean-table td:last-child {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--black);
+}
+
+/* ── FOOTER ── */
+
+footer {
+  padding: 2.5rem 0;
+  font-size: 0.7rem;
+  color: var(--l3);
+  text-align: center;
+  font-weight: 400;
+}
+
+/* ── LOADING ── */
+
+#loading {
+  text-align: center;
+  padding: 6rem 0;
+  font-size: 0.85rem;
+  color: var(--mid);
+  font-weight: 500;
+}
+
+#loading .spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--l1);
+  border-top-color: var(--p1);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 1rem;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+#dashboard { opacity: 0; transition: opacity 0.5s ease; }
+#dashboard.visible { opacity: 1; }
+
+/* ── SUMMARY ── */
+
+.summary-box {
+  background: var(--white);
+  border: 1px solid var(--l1);
+  border-left: 3px solid var(--p3);
+  padding: 2rem;
+  margin-top: 2rem;
+}
+
+.summary-box h3 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: var(--black);
+}
+
+.summary-box ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.summary-box li {
+  font-size: 0.82rem;
+  color: var(--d2);
+  padding-left: 1rem;
+  position: relative;
+  line-height: 1.5;
+}
+
+.summary-box li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 5px;
+  height: 5px;
+  background: var(--p3);
+  border-radius: 50%;
+}
+
+.bar-chart[data-color="p1"] .bar-fill { background: var(--p1); }
+.bar-chart[data-color="p1"] .bar-track { background: var(--p1-light); }
+.bar-chart[data-color="p2"] .bar-fill { background: var(--p2); }
+.bar-chart[data-color="p2"] .bar-track { background: var(--p2-light); }
+.bar-chart[data-color="p3"] .bar-fill { background: var(--p3); }
+.bar-chart[data-color="p3"] .bar-track { background: var(--p3-light); }
+.bar-chart[data-color="p4"] .bar-fill { background: var(--p4); }
+.bar-chart[data-color="p4"] .bar-track { background: var(--p4-light); }
+.bar-chart[data-color="p5"] .bar-fill { background: var(--p5); }
+.bar-chart[data-color="p5"] .bar-track { background: var(--p5-light); }
+.bar-chart[data-color="p6"] .bar-fill { background: var(--p6); }
+.bar-chart[data-color="p6"] .bar-track { background: var(--p6-light); }
+.bar-chart[data-color="p7"] .bar-fill { background: var(--p7); }
+.bar-chart[data-color="p7"] .bar-track { background: var(--p7-light); }
+.bar-chart[data-color="p8"] .bar-fill { background: var(--p8); }
+.bar-chart[data-color="p8"] .bar-track { background: var(--p8-light); }
+.bar-chart[data-color="p9"] .bar-fill { background: var(--p9); }
+.bar-chart[data-color="p9"] .bar-track { background: var(--p9-light); }
+.bar-chart[data-color="p10"] .bar-fill { background: var(--p10); }
+.bar-chart[data-color="p10"] .bar-track { background: var(--p10-light); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div id="loading">
+    <div class="spinner"></div>
+    Parsing CSV data...
+  </div>
+
+  <div id="dashboard">
+    <header id="sec-header">
+      <div class="header-top">
+        <div>
+          <div class="eyebrow">Community Intelligence</div>
+          <h1>Wonder Demographics</h1>
+          <p class="subtitle">Creative demographic breakdown of the Wonder community — who they are, what they do, and where they come from.</p>
+          <p class="meta" id="header-meta"></p>
+        </div>
+        <div class="refresh-area">
+          <button id="btn-refresh" class="btn-refresh" onclick="triggerRefresh()">Refresh Data</button>
+          <span id="refresh-status" class="refresh-status"></span>
+        </div>
+      </div>
+    </header>
+
+    <div class="stats-row" id="stats-row"></div>
+
+    <!-- 1. Primary Identity -->
+    <div class="section" id="sec-identity">
+      <div class="section-header">
+        <div class="section-number">01</div>
+        <div class="section-title">Primary Creative Identity</div>
+        <div class="section-desc">Each member classified into a single bucket. First match wins — mutually exclusive.</div>
+      </div>
+      <div class="bar-chart bar-chart-wide" id="chart-identity"></div>
+      <div class="callout" id="callout-identity"></div>
+    </div>
+
+    <!-- 2. Skills Overlap -->
+    <div class="section" id="sec-skills">
+      <div class="section-header">
+        <div class="section-number">02</div>
+        <div class="section-title">Skills &amp; Disciplines</div>
+        <div class="section-desc">Members wear multiple hats. One person can appear in every matching category.</div>
+      </div>
+      <div class="bar-chart bar-chart-wide" id="chart-skills"></div>
+    </div>
+
+    <!-- 3. AI Tools -->
+    <div class="section" id="sec-tools">
+      <div class="section-header">
+        <div class="section-number">03</div>
+        <div class="section-title">AI Tool Adoption</div>
+        <div class="section-desc" id="tools-desc"></div>
+      </div>
+      <div class="bar-chart" id="chart-tools"></div>
+    </div>
+
+    <!-- 4. Geography + Gender -->
+    <div class="section" id="sec-geo">
+      <div class="grid-2">
+        <div>
+          <div class="section-header">
+            <div class="section-number">04</div>
+            <div class="section-title">Geography</div>
+            <div class="section-desc" id="geo-desc"></div>
+          </div>
+          <div class="bar-chart" id="chart-geo" style="margin-top:1rem"></div>
+        </div>
+        <div>
+          <div class="section-header">
+            <div class="section-number">05</div>
+            <div class="section-title">Top Countries</div>
+          </div>
+          <div class="bar-chart" id="chart-countries" style="margin-top:1rem"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Gender + Freelance -->
+    <div class="section" id="sec-gender-work">
+      <div class="grid-2">
+        <div>
+          <div class="section-header">
+            <div class="section-number">06</div>
+            <div class="section-title">Gender</div>
+            <div class="section-desc" id="gender-desc"></div>
+          </div>
+          <div class="donut-container" id="chart-gender" style="margin-top:1.5rem"></div>
+        </div>
+        <div>
+          <div class="section-header">
+            <div class="section-number">07</div>
+            <div class="section-title">Freelance Economy</div>
+          </div>
+          <div class="donut-container" id="chart-work" style="margin-top:1.5rem"></div>
+          <div class="inline-stats" id="rate-stats"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Day Rates -->
+    <div class="section" id="sec-rates">
+      <div class="section-header">
+        <div class="section-number">08</div>
+        <div class="section-title">Day Rate Distribution</div>
+        <div class="section-desc" id="rates-desc"></div>
+      </div>
+      <div class="bar-chart" id="chart-rates"></div>
+    </div>
+
+    <!-- 7. Non-Creative + Social -->
+    <div class="section" id="sec-noncreative-social">
+      <div class="grid-2">
+        <div>
+          <div class="section-header">
+            <div class="section-number">09</div>
+            <div class="section-title">Non-Creative Backgrounds</div>
+            <div class="section-desc">Members entering creative work from outside traditional creative industries.</div>
+          </div>
+          <div class="bar-chart" id="chart-noncreative" style="margin-top:1rem"></div>
+        </div>
+        <div>
+          <div class="section-header">
+            <div class="section-number">10</div>
+            <div class="section-title">Social Media Presence</div>
+          </div>
+          <div class="bar-chart" id="chart-social" style="margin-top:1rem"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Top Professions -->
+    <div class="section" id="sec-professions-tiers">
+      <div class="grid-2">
+        <div>
+          <div class="section-header">
+            <div class="section-number">11</div>
+            <div class="section-title">Top Professions</div>
+            <div class="section-desc">Most common exact values from the profession field.</div>
+          </div>
+          <table class="clean-table" id="table-professions"></table>
+        </div>
+        <div>
+          <div class="section-header">
+            <div class="section-number">12</div>
+            <div class="section-title">Member Tiers</div>
+          </div>
+          <div class="donut-container" id="chart-tiers" style="margin-top:1.5rem"></div>
+          <div class="inline-stats" id="tier-stats" style="margin-top:1.5rem"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="section" id="sec-summary">
+      <div class="section-header">
+        <div class="section-number">Summary</div>
+        <div class="section-title">Community Profile</div>
+      </div>
+      <div class="summary-box" id="summary-box"></div>
+    </div>
+
+    <footer id="footer"></footer>
+  </div>
+</div>
+
+<script>
+const CSV_PATH = 'community_wonder_339249_1774431613_audience_list.csv';
+
+function norm(s) { return (s || '').trim().replace(/^"|"$/g, '').trim(); }
+
+function parseJsonField(s) {
+  s = norm(s);
+  if (!s || s === '[]') return [];
+  try {
+    return JSON.parse(s.replace(/""/g, '"'));
+  } catch {
+    return s.replace(/^\[|\]$/g, '').split(',').map(x => x.trim().replace(/^"|"$/g, '')).filter(Boolean);
+  }
+}
+
+function animateBars() {
+  document.querySelectorAll('.bar-fill').forEach((el, i) => {
+    const w = el.dataset.width;
+    setTimeout(() => { el.style.width = w + '%'; }, i * 20);
+  });
+}
+
+function buildBarChart(container, data, maxVal, opts = {}) {
+  const el = document.getElementById(container);
+  if (!el) return;
+  if (opts.color) el.dataset.color = opts.color;
+  const compact = opts.compact || false;
+  data.forEach(([label, value, pct]) => {
+    const width = (value / maxVal) * 100;
+    const displayVal = pct !== undefined ? pct.toFixed(1) + '%' : value.toLocaleString();
+    el.innerHTML += `
+      <div class="bar-row${compact ? ' compact' : ''}">
+        <div class="bar-label" title="${label}">${label}</div>
+        <div class="bar-track"><div class="bar-fill" data-width="${width}"></div></div>
+        <div class="bar-value">${displayVal}</div>
+      </div>`;
+  });
+}
+
+function buildDonut(container, segments, centerText, centerLabel, palette) {
+  const el = document.getElementById(container);
+  if (!el) return;
+  const grays = palette || ['#9db5c9', '#c9a0a0', '#a3b89e', '#c4b49a', '#b0a3c0'];
+  let angle = 0;
+  const stops = segments.map((seg, i) => {
+    const start = angle;
+    angle += seg.pct * 3.6;
+    return `${grays[i % grays.length]} ${start}deg ${angle}deg`;
+  });
+
+  el.innerHTML = `
+    <div class="donut" style="background: conic-gradient(${stops.join(', ')})">
+      <div class="donut-hole">
+        <span class="donut-big">${centerText}</span>
+        <span class="donut-small">${centerLabel}</span>
+      </div>
+    </div>
+    <div class="donut-legend">
+      ${segments.map((seg, i) => `
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:${grays[i % grays.length]}"></div>
+          <span class="legend-label">${seg.label}</span>
+          <span class="legend-value">${seg.pct.toFixed(1)}%</span>
+        </div>`).join('')}
+    </div>`;
+}
+
+function processCSV(results) {
+  const rows = results.data.filter(r => r['UID']);
+  const total = rows.length;
+
+  // ── Helpers ──
+  const countFilled = (field) => rows.filter(r => norm(r[field])).length;
+
+  // ── IDENTITY CLASSIFICATION ──
+  const aiPat = /\bai\s*(filmmaker|film\s*maker|director|artist|creator|video|content|creative|art\s*director|engineer|architect|vfx|consultant|enthusiast)\b|\bgen\s*ai\b|\bgenerative\s*ai\b|\bprompt\s*engineer\b/i;
+  const identityDefs = [
+    ['AI-Native Creative', aiPat],
+    ['Filmmaker / Director', /\bfilmmaker\b|\bfilm\s*maker\b|\bfilm\s*director\b|\bdirector\b|\bdop\b|\bdirector\s*of\s*photography\b|\bcinematograph\w*\b|\bscreenwriter\b/i],
+    ['Animator / VFX / Motion', /\banimat\w*\b|\bvfx\b|\bvisual\s*effects\b|\bmotion\s*(graph|design)\w*\b|\b3d\s*artist\b|\bcgi\b/i],
+    ['Producer / Production', /\bproduc\w*\b/i],
+    ['Creative Director', /\bcreative\s*director\b|\bcreative\s*technolog\w*\b|\bart\s*director\b|\bcreative\s*lead\b/i],
+    ['Photographer', /\bphotograph\w*\b/i],
+    ['Designer / Illustrator', /\bgraphic\s*design\w*\b|\bux\b|\bui\b|\bweb\s*design\w*\b|\billustrat\w*\b|\bdesigner\b/i],
+    ['Music / Audio', /\bmusic\w*\b|\bcomposer\b|\bsound\s*design\w*\b|\baudio\b/i],
+    ['Writer / Storyteller', /\bwriter\b|\bstorytel\w*\b|\bauthor\b|\bnarrat\w*\b|\bcopywriter\b/i],
+    ['Marketing / Advertising', /\bmarket\w*\b|\badvert\w*\b|\bbrand\b|\bsocial\s*media\b|\bagency\b/i],
+    ['Tech / Engineering', /\bsoftware\b|\bengineer\w*\b|\bdevelop\w*\b|\bprogramm\w*\b|\bdata\b|\bml\b/i],
+    ['Entrepreneur / Business', /\bfounder\b|\bceo\b|\bentrepreneur\b|\bbusiness\b|\bconsult\w*\b/i],
+    ['Student', /\bstudent\b/i],
+    ['Educator / Academic', /\bteach\w*\b|\bprofessor\b|\beducat\w*\b/i],
+    ['Actor / Performer', /\bactor\b|\bactress\b|\bperform\w*\b|\bvoice\b/i],
+    ['General Creative', /\bartist\b|\bcreativ\w*\b|\bcreator\b|\bmaker\b|\bcontent\b/i],
+  ];
+
+  const identityCounts = {};
+  identityDefs.forEach(([k]) => identityCounts[k] = 0);
+  identityCounts['Other'] = 0;
+  let profiledCount = 0;
+
+  rows.forEach(r => {
+    const combined = [norm(r['Headline']), norm(r['Bio']), norm(r['Profession']), norm(r['Affiliation'])].join(' ').trim();
+    if (!combined) return;
+    profiledCount++;
+    for (const [label, pat] of identityDefs) {
+      if (pat.test(combined)) { identityCounts[label]++; return; }
+    }
+    identityCounts['Other']++;
+  });
+
+  // ── SKILLS OVERLAP ──
+  const skillDefs = [
+    ['Filmmaker / Director', /\bfilmmaker\b|\bdirector\b|\bfilm\b|\bcinema\b|\bdop\b|\bscreenwriter\b/i],
+    ['AI Artist / AI Creative', /\bai\s*(artist|creative|creator|filmmaker|video|director|content)\b|\bgen\s*ai\b|\bgenerative\s*ai\b/i],
+    ['Writer / Content Creator', /\bwriter\b|\bstorytel\w*\b|\bcontent\s*creat\w*\b|\bauthor\b|\bnarrat\w*\b|\bcopywriter\b/i],
+    ['Software / Tech', /\bsoftware\b|\bengineer\w*\b|\bdevelop\w*\b|\btech\w*\b|\bdata\b|\bml\b/i],
+    ['Producer / Production', /\bproduc\w*\b/i],
+    ['Marketing / Brand', /\bmarket\w*\b|\badvert\w*\b|\bbrand\b|\bsocial\s*media\b|\bagency\b/i],
+    ['Entrepreneur / Founder', /\bfounder\b|\bceo\b|\bentrepreneur\b|\bstartup\b|\bbusiness\b|\bconsult\w*\b/i],
+    ['Music / Audio', /\bmusic\w*\b|\bcomposer\b|\bsound\s*design\w*\b|\baudio\b/i],
+    ['Designer / UX', /\bgraphic\b|\bux\b|\bui\b|\bdesigner\b|\billustrat\w*\b/i],
+    ['Animator / VFX', /\banimat\w*\b|\bvfx\b|\bmotion\b|\b3d\b|\bcgi\b/i],
+    ['Education / Student', /\bstudent\b|\bteach\w*\b|\beducat\w*\b/i],
+    ['Photographer', /\bphotograph\w*\b/i],
+  ];
+
+  const skillCounts = {};
+  let skillProfiled = 0;
+  rows.forEach(r => {
+    const combined = [norm(r['Headline']), norm(r['Bio']), norm(r['Profession']), norm(r['Affiliation'])].join(' ');
+    if (!combined.trim()) return;
+    skillProfiled++;
+    skillDefs.forEach(([label, pat]) => {
+      if (pat.test(combined)) skillCounts[label] = (skillCounts[label] || 0) + 1;
+    });
+  });
+
+  // ── AI TOOLS ──
+  const toolCounts = {};
+  let toolMembers = 0;
+  rows.forEach(r => {
+    const tools = parseJsonField(r['Are you part of any CPP programs?']);
+    if (tools.length) {
+      toolMembers++;
+      tools.forEach(t => { t = t.trim(); if (t) toolCounts[t] = (toolCounts[t] || 0) + 1; });
+    }
+  });
+
+  // ── GEOGRAPHY ──
+  const regionMap = {
+    'North America': ['United States', 'Canada', 'Mexico'],
+    'Western Europe': ['France', 'Germany', 'Netherlands', 'Spain', 'Italy', 'Portugal', 'Belgium', 'Austria', 'Switzerland', 'Luxembourg'],
+    'UK & Ireland': ['United Kingdom', 'Ireland'],
+    'South & Central Asia': ['India', 'Pakistan', 'Bangladesh', 'Sri Lanka', 'Nepal'],
+    'Eastern Europe': ['Poland', 'Czech Republic', 'Hungary', 'Romania', 'Ukraine', 'Russia', 'Slovakia', 'Slovenia', 'Croatia', 'Serbia', 'Bulgaria', 'Latvia', 'Lithuania', 'Estonia', 'Greece', 'Belarus'],
+    'Northern Europe': ['Sweden', 'Norway', 'Denmark', 'Finland', 'Iceland'],
+    'Middle East & N. Africa': ['United Arab Emirates', 'Türkiye', 'Turkey', 'Israel', 'Saudi Arabia', 'Egypt', 'Morocco', 'Tunisia', 'Lebanon', 'Jordan', 'Iran'],
+    'Latin America': ['Brazil', 'Argentina', 'Colombia', 'Chile', 'Peru', 'Ecuador', 'Bolivia', 'Paraguay', 'Uruguay', 'Venezuela', 'Costa Rica', 'Panama', 'Dominican Republic', 'Mexico'],
+    'East & SE Asia': ["People's Republic of China", 'Japan', 'South Korea', 'Singapore', 'Indonesia', 'Philippines', 'Thailand', 'Vietnam', 'Malaysia', 'Taiwan'],
+    'Sub-Saharan Africa': ['Nigeria', 'South Africa', 'Kenya', 'Ghana', 'Ethiopia', 'Tanzania', 'Uganda', 'Rwanda', 'Senegal', 'Cameroon'],
+    'Oceania': ['Australia', 'New Zealand'],
+  };
+
+  const regionCounts = {};
+  const countryCounts = {};
+  let locFilled = 0;
+  rows.forEach(r => {
+    const loc = norm(r['Location']);
+    if (!loc) return;
+    locFilled++;
+    const parts = loc.split(',').map(x => x.trim());
+    const country = parts[parts.length - 1];
+    countryCounts[country] = (countryCounts[country] || 0) + 1;
+    for (const [region, countries] of Object.entries(regionMap)) {
+      if (countries.includes(country)) { regionCounts[region] = (regionCounts[region] || 0) + 1; return; }
+    }
+    regionCounts['Other'] = (regionCounts['Other'] || 0) + 1;
+  });
+
+  // ── GENDER ──
+  let male = 0, female = 0, nb = 0, otherG = 0, genderFilled = 0;
+  rows.forEach(r => {
+    const p = norm(r['Gender Pronouns']).toLowerCase();
+    if (!p) return;
+    genderFilled++;
+    const hasHe = /\bhe\b|\bhim\b|\bhis\b|\bmale\b|\bmr\.?\b|\bman\b|\bmen\b|男/.test(p);
+    const hasShe = /\bshe\b|\bher\b|\bhers\b|\bfemale\b|\bmrs\.?\b|\bwoman\b|\bella\b|\bele\b/.test(p);
+    if (hasHe && !hasShe) male++;
+    else if (hasShe && !hasHe) female++;
+    else if (hasHe && hasShe) nb++;
+    else if (/\bthey\b|\bthem\b/.test(p)) nb++;
+    else otherG++;
+  });
+
+  // ── WORK AVAILABILITY ──
+  let workYes = 0, workNo = 0, workFilled = 0;
+  rows.forEach(r => {
+    const v = parseJsonField(r['Available to be contacted for Work?']);
+    const raw = norm(r['Available to be contacted for Work?']);
+    if (!raw || raw === '[]' || raw === '""') return;
+    workFilled++;
+    if (v.includes('Yes') || raw === 'Yes') workYes++;
+    else if (v.includes('No') || raw === 'No') workNo++;
+  });
+
+  // ── DAY RATES ──
+  const rates = [];
+  rows.forEach(r => {
+    const d = norm(r['Day Rate']);
+    if (!d) return;
+    const nums = d.replace(/,/g, '').match(/\d+/);
+    if (nums) { const n = parseInt(nums[0]); if (n > 0 && n < 50000) rates.push(n); }
+  });
+  rates.sort((a, b) => a - b);
+  const brackets = [[0,250,'Under $250'],[250,500,'$250–499'],[500,1000,'$500–999'],[1000,2000,'$1,000–1,999'],[2000,5000,'$2,000–4,999'],[5000,50000,'$5,000+']];
+  const rateBuckets = brackets.map(([lo, hi, label]) => [label, rates.filter(r => r >= lo && r < hi).length]);
+
+  // ── NON-CREATIVE ──
+  const ncDefs = [
+    ['Hobbyist / Enthusiast', /\bhobby\w*\b|\benthusiast\b|\bpassion\w*\b/i],
+    ['Education / Teaching', /\bteach\w*\b|\bprofessor\b|\beducat\w*\b|\blectur\w*\b/i],
+    ['Management / Ops', /\bproject\s*manag\w*\b|\boperations\b|\bmanag\w*/i],
+    ['Engineering (non-creative)', /\bengineer\w*\b/i],
+    ['Finance / Banking', /\bfinance\b|\bbanking\b|\baccountan\w*\b|\binvest\w*\b|\banalyst\b/i],
+    ['Student', /\bstudent\b/i],
+    ['Science / Research', /\bscientist\b|\bresearch\w*\b|\bphysic\w*\b/i],
+    ['Military / Veteran', /\bmilitar\w*\b|\bveteran\b|\barmy\b/i],
+    ['Healthcare', /\bdoctor\b|\bmedic\w*\b|\bnurs\w*\b|\bhealth\w*\b/i],
+  ];
+  const ncCounts = {};
+  rows.forEach(r => {
+    const combined = [norm(r['Headline']), norm(r['Bio']), norm(r['Profession'])].join(' ').toLowerCase();
+    if (!combined.trim()) return;
+    ncDefs.forEach(([label, pat]) => {
+      if (pat.test(combined)) ncCounts[label] = (ncCounts[label] || 0) + 1;
+    });
+  });
+
+  // ── SOCIAL MEDIA ──
+  const socialFields = [
+    ['Website', 'Add your website'],
+    ['LinkedIn', 'Add your Linkedin'],
+    ['Instagram', 'Add your Instagram'],
+    ['YouTube', 'Add your Youtube'],
+    ['X / Twitter', 'Add your X (Twitter)'],
+    ['TikTok', 'Add your Tiktok'],
+  ];
+  const socialCounts = socialFields.map(([label, col]) => {
+    const c = rows.filter(r => { const v = norm(r[col]); return v && v !== '""'; }).length;
+    return [label, c, (c / total * 100)];
+  });
+
+  // ── PROFESSIONS TABLE ──
+  const profCounts = {};
+  rows.forEach(r => {
+    const p = norm(r['Profession']).toLowerCase();
+    if (p) profCounts[p] = (profCounts[p] || 0) + 1;
+  });
+  const topProfs = Object.entries(profCounts).sort((a, b) => b[1] - a[1]).slice(0, 15);
+
+  // ── MEMBER TIERS ──
+  let wonderTeam = 0, founding = 0, regular = 0;
+  rows.forEach(r => {
+    const tags = norm(r['Tags']);
+    if (tags.includes('Wonder Team')) wonderTeam++;
+    else if (tags.includes('Founding Member')) founding++;
+    else regular++;
+  });
+
+  const active = rows.filter(r => norm(r['Active (Signed In Last 30 Days)']).toLowerCase() === 'yes').length;
+
+  // ═══════════════════════════════════════
+  // RENDER
+  // ═══════════════════════════════════════
+
+  document.getElementById('header-meta').textContent =
+    `${total.toLocaleString()} members · Generated ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · ${profiledCount} members with profile data (${(profiledCount/total*100).toFixed(1)}%)`;
+
+  // Stats row
+  document.getElementById('stats-row').innerHTML = [
+    [total.toLocaleString(), 'Total Members', ''],
+    [active.toLocaleString(), 'Active (30d)', `${(active/total*100).toFixed(1)}%`],
+    [profiledCount.toLocaleString(), 'With Profile Data', `${(profiledCount/total*100).toFixed(1)}%`],
+    [(workYes + workNo).toLocaleString(), 'Answered Work Q', `${workYes} available`],
+    [toolMembers.toLocaleString(), 'Use AI Tools', `${(toolMembers/total*100).toFixed(1)}% of total`],
+    [rates.length.toLocaleString(), 'Shared Day Rate', `$${rates[Math.floor(rates.length/2)]} median`],
+  ].map(([v, l, s]) => `<div class="stat-card"><span class="stat-value">${v}</span><span class="stat-label">${l}</span><span class="stat-sub">${s}</span></div>`).join('');
+
+  // 1. Primary Identity
+  const idSorted = Object.entries(identityCounts).sort((a, b) => b[1] - a[1]).filter(([, v]) => v > 0);
+  const idMax = idSorted[0][1];
+  buildBarChart('chart-identity', idSorted.map(([k, v]) => [k, v, v / profiledCount * 100]), idMax, { color: 'p1' });
+
+  const aiNative = identityCounts['AI-Native Creative'] || 0;
+  const tradFilm = (identityCounts['Filmmaker / Director'] || 0) + (identityCounts['Producer / Production'] || 0) + (identityCounts['Animator / VFX / Motion'] || 0) + (identityCounts['Creative Director'] || 0);
+  document.getElementById('callout-identity').innerHTML =
+    `The community splits into: <strong>${(aiNative/profiledCount*100).toFixed(0)}% AI-native creatives</strong>, <strong>${(tradFilm/profiledCount*100).toFixed(0)}% traditional film & production</strong>, and <strong>${(100 - (aiNative + tradFilm)/profiledCount*100).toFixed(0)}% adjacent disciplines</strong> (designers, writers, marketers, tech, entrepreneurs, students).`;
+
+  // 2. Skills
+  const skillSorted = Object.entries(skillCounts).sort((a, b) => b[1] - a[1]);
+  const skillMax = skillSorted[0]?.[1] || 1;
+  buildBarChart('chart-skills', skillSorted.map(([k, v]) => [k, v, v / skillProfiled * 100]), skillMax, { color: 'p3' });
+
+  // 3. AI Tools
+  document.getElementById('tools-desc').textContent = `${toolMembers} members listed specific AI tools they use.`;
+  const toolSorted = Object.entries(toolCounts).sort((a, b) => b[1] - a[1]).slice(0, 15);
+  const toolMax = toolSorted[0]?.[1] || 1;
+  buildBarChart('chart-tools', toolSorted.map(([k, v]) => [k, v]), toolMax, { color: 'p5' });
+
+  // 4. Geography
+  document.getElementById('geo-desc').textContent = `${locFilled} members listed a location.`;
+  const geoSorted = Object.entries(regionCounts).sort((a, b) => b[1] - a[1]);
+  const geoMax = geoSorted[0]?.[1] || 1;
+  buildBarChart('chart-geo', geoSorted.map(([k, v]) => [k, v, v / locFilled * 100]), geoMax, { compact: true, color: 'p4' });
+
+  const countrySorted = Object.entries(countryCounts).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const cMax = countrySorted[0]?.[1] || 1;
+  buildBarChart('chart-countries', countrySorted.map(([k, v]) => [k, v]), cMax, { compact: true, color: 'p6' });
+
+  // 5. Gender
+  document.getElementById('gender-desc').textContent = `${genderFilled} members shared pronouns (${(genderFilled/total*100).toFixed(1)}% of total).`;
+  buildDonut('chart-gender', [
+    { label: 'Male', pct: male / genderFilled * 100 },
+    { label: 'Female', pct: female / genderFilled * 100 },
+    { label: 'Non-binary', pct: nb / genderFilled * 100 },
+    { label: 'Other', pct: otherG / genderFilled * 100 },
+  ], genderFilled, 'responded', ['#9db5c9', '#c9a0a0', '#b0a3c0', '#e8e6e3']);
+
+  // 6. Work
+  buildDonut('chart-work', [
+    { label: 'Available', pct: workYes / (workYes + workNo) * 100 },
+    { label: 'Not available', pct: workNo / (workYes + workNo) * 100 },
+  ], `${(workYes / (workYes + workNo) * 100).toFixed(0)}%`, 'available', ['#a3b89e', '#e8e6e3']);
+
+  document.getElementById('rate-stats').innerHTML = [
+    [`$${rates[Math.floor(rates.length/2)]}`, 'Median Rate'],
+    [`$${Math.round(rates.reduce((a,b) => a+b, 0) / rates.length)}`, 'Mean Rate'],
+    [`$${rates[0]}–$${rates[rates.length-1]}`, 'Range'],
+  ].map(([v, l]) => `<div class="inline-stat"><span class="is-val">${v}</span><span class="is-label">${l}</span></div>`).join('');
+
+  // 7. Day rates
+  document.getElementById('rates-desc').textContent = `${rates.length} members shared a day rate.`;
+  const rateMax = Math.max(...rateBuckets.map(([, v]) => v));
+  buildBarChart('chart-rates', rateBuckets.map(([k, v]) => [k, v]), rateMax, { color: 'p2' });
+
+  // 8. Non-creative
+  const ncSorted = Object.entries(ncCounts).sort((a, b) => b[1] - a[1]);
+  const ncMax = ncSorted[0]?.[1] || 1;
+  buildBarChart('chart-noncreative', ncSorted.map(([k, v]) => [k, v]), ncMax, { compact: true, color: 'p8' });
+
+  // Social
+  const socMax = Math.max(...socialCounts.map(([,,p]) => p));
+  buildBarChart('chart-social', socialCounts.map(([k, v, p]) => [k, v, p]), socialCounts[0][1], { compact: true, color: 'p7' });
+
+  // Professions table
+  const tbl = document.getElementById('table-professions');
+  tbl.innerHTML = `<thead><tr><th>Profession</th><th>Count</th></tr></thead><tbody>` +
+    topProfs.map(([k, v]) => `<tr><td>${k.split(' ').map(w => w[0].toUpperCase() + w.slice(1)).join(' ')}</td><td>${v}</td></tr>`).join('') +
+    `</tbody>`;
+
+  // Tiers
+  buildDonut('chart-tiers', [
+    { label: 'Regular', pct: regular / total * 100 },
+    { label: 'Founding Member', pct: founding / total * 100 },
+    { label: 'Wonder Team', pct: wonderTeam / total * 100 },
+  ], total.toLocaleString(), 'members', ['#c4b49a', '#b0a3c0', '#9db5c9']);
+
+  document.getElementById('tier-stats').innerHTML = [
+    [wonderTeam, 'Wonder Team'],
+    [founding, 'Founding'],
+    [regular, 'Community'],
+  ].map(([v, l]) => `<div class="inline-stat"><span class="is-val">${v}</span><span class="is-label">${l}</span></div>`).join('');
+
+  // Summary
+  document.getElementById('summary-box').innerHTML = `
+    <h3>The typical Wonder member</h3>
+    <ul>
+      <li>A <strong>filmmaker or AI-native creative</strong> based in the <strong>US or UK</strong></li>
+      <li>Using <strong>${toolSorted[0]?.[0]}, ${toolSorted[1]?.[0]}, and ${toolSorted[2]?.[0]}</strong> as primary AI tools</li>
+      <li><strong>${(workYes/(workYes+workNo)*100).toFixed(0)}% available for freelance work</strong> at around <strong>$${rates[Math.floor(rates.length/2)]}/day</strong></li>
+      <li>Active on <strong>LinkedIn and Instagram</strong>, with a personal website</li>
+      <li>Either from traditional film/production <strong>or</strong> entering creative work through AI as a new entry point</li>
+    </ul>`;
+
+  const lastUpdated = window._lastUpdated;
+  const footerDate = lastUpdated
+    ? `Data from ${new Date(lastUpdated).toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' })}`
+    : 'CSV data';
+  document.getElementById('footer').textContent =
+    `Wonder Community Demographics · ${total.toLocaleString()} members · All percentages from known data · ${footerDate}`;
+
+  const statusEl = document.getElementById('refresh-status');
+  if (lastUpdated) statusEl.textContent = `Updated ${timeAgo(new Date(lastUpdated))}`;
+
+  document.getElementById('loading').style.display = 'none';
+  const dash = document.getElementById('dashboard');
+  dash.classList.add('visible');
+  setTimeout(animateBars, 100);
+}
+
+function timeAgo(date) {
+  const diff = Date.now() - date.getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days}d ago`;
+}
+
+function apiToCSVRow(m) {
+  return {
+    'UID': m.id || '',
+    'First Name': m.first_name || '',
+    'Last Name': m.last_name || '',
+    'Email': m.email || '',
+    'Headline': m.headline || '',
+    'Bio': m.bio || '',
+    'Profession': m.profession || '',
+    'Affiliation': m.affiliation || '',
+    'Location': m.location || '',
+    'Gender Pronouns': m.pronouns || '',
+    'Tags': Array.isArray(m.tags) ? JSON.stringify(m.tags) : (m.tags || ''),
+    'Active (Signed In Last 30 Days)': m.active ? 'Yes' : 'No',
+    'Join Date': m.join_date || '',
+    'Last Active': m.last_active || '',
+    'No. of Posts': m.posts || 0,
+    'No. of Comments': m.comments || 0,
+    'No. of Likes Received': m.likes_received || 0,
+    'Are you part of any CPP programs?': Array.isArray(m.cpp_programs) ? JSON.stringify(m.cpp_programs) : (m.cpp_programs || ''),
+    'Available to be contacted for Work?': Array.isArray(m.available_for_work) ? JSON.stringify(m.available_for_work) : (m.available_for_work || ''),
+    'Day Rate': m.day_rate || '',
+    'Add your website': m.website || '',
+    'Add your Linkedin': m.linkedin || '',
+    'Add your X (Twitter)': m.twitter || '',
+    'Add your Instagram': m.instagram || '',
+    'Add your Youtube': m.youtube || '',
+    'Add your Tiktok': m.tiktok || '',
+    'Are you represented by a studio or agency?': m.studio_agency || '',
+  };
+}
+
+function clearCharts() {
+  ['chart-identity','chart-skills','chart-tools','chart-geo','chart-countries',
+   'chart-gender','chart-work','chart-rates','chart-noncreative','chart-social',
+   'chart-tiers','stats-row','table-professions','callout-identity','rate-stats',
+   'tier-stats','summary-box'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = '';
+  });
+}
+
+async function triggerRefresh() {
+  const btn = document.getElementById('btn-refresh');
+  const status = document.getElementById('refresh-status');
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btn.textContent = 'Refreshing...';
+  status.textContent = 'Pulling from Circle API...';
+
+  try {
+    const res = await fetch('/api/refresh', { method: 'POST' });
+    const result = await res.json();
+    if (result.status === 'ok') {
+      status.textContent = `Updated just now — ${result.members} members`;
+      clearCharts();
+      await loadFromAPI();
+    } else {
+      status.textContent = `Error: ${result.message || 'Unknown'}`;
+    }
+  } catch (err) {
+    status.textContent = `Error: ${err.message}`;
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    btn.textContent = 'Refresh Data';
+  }
+}
+
+async function loadFromAPI() {
+  try {
+    const res = await fetch('/api/members');
+    const data = await res.json();
+    if (data.members && data.members.length > 0) {
+      window._lastUpdated = data.meta?.last_updated || null;
+      const csvRows = data.members.map(apiToCSVRow);
+      processCSV({ data: csvRows });
+      return true;
+    }
+  } catch {}
+  return false;
+}
+
+async function init() {
+  const loaded = await loadFromAPI();
+  if (!loaded) {
+    Papa.parse(CSV_PATH, {
+      download: true,
+      header: true,
+      skipEmptyLines: true,
+      complete: processCSV,
+      error: () => {
+        document.getElementById('loading').innerHTML =
+          `<p style="color:var(--d2)">No data available.</p>
+           <p style="margin-top:0.5rem;font-size:0.8rem;color:var(--mid)">Click <strong>Refresh Data</strong> to pull from the Circle API, or place a CSV file in this folder.</p>`;
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('dashboard').classList.add('visible');
+      }
+    });
+  }
+}
+
+init();
+</script>
+</body>
+</html>
